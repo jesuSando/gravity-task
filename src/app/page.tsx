@@ -1,35 +1,40 @@
 'use client';
 
 import { useEffect } from 'react';
-import { calcularPrioridadDinamica } from '@/utils/formulas';
+import { obtenerVentanasDeTiempo, minutosAHora } from '@/utils/timeHelpers';
 
 export default function TestPage() {
   useEffect(() => {
-    console.log('🧮 Simulación del Motor de Gravedad...');
+    console.log('⏳ Probando el escáner de ventanas de tiempo...');
 
-    const ahora = new Date();
-    const tiempoEstimado = 60; // 1 hora de duración
+    // Simulamos las rutinas de un estudiante un día de semana
+    const rutinasFalsasDeHoy = [
+      { titulo: 'Viaje de Ida (Bus)', horaInicio: '09:00', horaFin: '10:00', permiteTareas: true },
+      { titulo: 'Universidad (Clases)', horaInicio: '10:00', horaFin: '16:00', permiteTareas: false },
+      { titulo: 'Gimnasio', horaInicio: '18:30', horaFin: '20:00', permiteTareas: false }
+    ];
 
-    // Tarea A: Muy importante (Peso 5), pero vence en 5 horas
-    const deadlineA = new Date(ahora.getTime() + 1000 * 60 * 60 * 5);
-    // Tarea B: Menos importante (Peso 2), pero vence en 1 hora y 10 minutos (70 minutos)
-    const deadlineB = new Date(ahora.getTime() + 1000 * 60 * 70);
+    const timelineDelDia = obtenerVentanasDeTiempo(rutinasFalsasDeHoy);
 
-    const prioridadA = calcularPrioridadDinamica(5, deadlineA, tiempoEstimado, ahora);
-    const prioridadB = calcularPrioridadDinamica(2, deadlineB, tiempoEstimado, ahora);
+    console.log('🗺️ Mapa cronológico generado para hoy:');
+    timelineDelDia.forEach(bloque => {
+      const horaInicioStr = minutosAHora(bloque.inicio);
+      const horaFinStr = minutosAHora(bloque.fin);
+      const duracion = bloque.fin - bloque.inicio;
 
-    console.log(`📌 Tarea A (Peso 5, vence en 5hrs): Prioridad = ${prioridadA.toFixed(2)}`);
-    console.log(`📌 Tarea B (Peso 2, vence en 70min): Prioridad = ${prioridadB.toFixed(2)}`);
+      if (bloque.tipo === 'fijo') {
+        console.log(`🛑 [Fijo] ${bloque.titulo} | ${horaInicioStr} - ${horaFinStr} (${duracion} min) | Permite tareas: ${bloque.permiteTareas}`);
+      } else {
+        console.log(`🟢 [LIBRE] Espacio disponible | ${horaInicioStr} - ${horaFinStr} (${duracion} min)`);
+      }
+    });
 
-    if (prioridadB > prioridadA) {
-      console.log('🔥 ¡Éxito! El algoritmo priorizó la Tarea B porque te estás quedando sin tiempo, a pesar de tener menos peso base.');
-    }
   }, []);
 
   return (
     <div className="flex h-screen items-center justify-center bg-slate-900 text-white">
-      <h1 className="text-xl font-bold tracking-wider text-cyan-400 animate-pulse">
-        Gravity Engine: Revisa los cálculos en la consola (F12) 📊
+      <h1 className="text-xl font-bold tracking-wider text-amber-400 animate-pulse">
+        Time Helpers: Revisa el mapa del día en la consola (F12) ⏰
       </h1>
     </div>
   );
