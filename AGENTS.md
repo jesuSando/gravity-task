@@ -22,7 +22,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | `npm run build` | Production build |
 | `npm run lint` | ESLint (flat config) |
 
-No test runner is configured yet.
+No test runner configured.
 
 ## Stack
 
@@ -31,3 +31,10 @@ No test runner is configured yet.
 - **Dexie** (IndexedDB), **lucide-react** (icons), **@ducanh2912/next-pwa** (PWA)
 - **TypeScript** with `@/*` → `./src/*` path alias
 - **ESLint flat config** (`eslint.config.mjs`)
+
+## Architecture (early MVP)
+
+- **`structure.md` is a PLAN doc** — `src/components/` and `src/types/` don't exist yet.
+- **Dexie schema** (`src/db/db.ts`): tables `rutinas` and `tareas` with auto-increment `++id` keys.
+- **Core scheduling**: `useGravityEngine` → `obtenerVentanasDeTiempo` → `calcularPrioridadDinamica` formula `P = pesoBase / (tiempoRestante - tiempoEstimado + 1) * 10000`.
+- **Known bug** `useGravityEngine.ts:66`: `tarea.tiempoEstimated` should be `tarea.tiempoEstimado`.
